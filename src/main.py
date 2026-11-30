@@ -1,10 +1,12 @@
+
 import os
-from getpass import getpass
 from pathlib import Path
 from datetime import datetime
+from getpass import getpass
 
 from hashing import hash_password
 from dictionary_attack import dictionary_attack
+from target_manager import create_target, load_target
 
 
 DEFAULT_WORDLIST = Path("wordlist/passwords.txt")
@@ -25,9 +27,10 @@ def display_banner():
 
 def display_menu():
 
-    print("\n[1] Run Dictionary Attack")
-    print("[2] Generate SHA-256 Hash")
-    print("[3] Exit")
+    print("\n[1] Create Lab Target")
+    print("[2] Run Dictionary Attack")
+    print("[3] Generate SHA-256 Hash")
+    print("[4] Exit")
 
     print("\n" + "-" * 60)
 
@@ -48,6 +51,8 @@ def save_report(target_hash, result):
 =============================================
 
 Date: {datetime.now().strftime("%Y-%m-%d %H:%M:%S")}
+
+Hash Algorithm: SHA-256
 
 Target Hash: {target_hash}
 
@@ -75,11 +80,16 @@ def run_attack():
 
     print("\n===== LOCAL DICTIONARY ATTACK =====")
 
-    test_password = getpass("\nEnter your lab test password: ")
+    # Load the previously created target
+    target_data = load_target()
 
-    if not test_password:
-        print("\n[!] Password cannot be empty.")
+    if target_data is None:
         return
+
+    target_hash = target_data["password_hash"]
+
+    print("\n[+] Stored target loaded successfully.")
+    print("[+] Hash algorithm:", target_data["algorithm"])
 
     print("\nDefault wordlist:", DEFAULT_WORDLIST)
 
@@ -93,11 +103,9 @@ def run_attack():
         print("\n[!] Wordlist does not exist.")
         return
 
-    target_hash = hash_password(test_password)
+    print("\n[+] Starting local dictionary experiment...")
 
-    print("\n[+] Target hash generated successfully.")
-    print("[+] Starting local dictionary experiment...")
-
+    # The attack engine receives only the target hash
     result = dictionary_attack(target_hash, wordlist_path)
 
     if result is None:
@@ -126,6 +134,7 @@ def run_attack():
         "candidates/second"
     )
 
+    # Generate a report for both successful and unsuccessful attacks
     save_report(target_hash, result)
 
 
@@ -152,17 +161,21 @@ def main():
         display_banner()
         display_menu()
 
-        choice = input("Select an option (1-3): ").strip()
+        choice = input("Select an option (1-4): ").strip()
 
         if choice == "1":
 
-            run_attack()
+            create_target()
 
         elif choice == "2":
 
-            generate_hash()
+            run_attack()
 
         elif choice == "3":
+
+            generate_hash()
+
+        elif choice == "4":
 
             print("\nExiting Dictionary Attack Simulator...")
             print("Thank you for using the application.")

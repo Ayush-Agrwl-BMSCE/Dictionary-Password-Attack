@@ -9,3 +9,4 @@ __pycache__/
 
 # Operating system files
 .DS_Store
+targets/*.json

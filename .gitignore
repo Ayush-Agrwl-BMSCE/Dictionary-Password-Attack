@@ -1,5 +1,6 @@
 # Python virtual environment
 venv/
+.venv/
 __pycache__/
 *.py[cod]
 
@@ -9,4 +10,8 @@ __pycache__/
 
 # Operating system files
 .DS_Store
+Thumbs.db
+
+# Lab targets
 targets/*.json
+src/targets/*.json

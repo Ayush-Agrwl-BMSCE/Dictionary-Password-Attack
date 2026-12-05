@@ -1,0 +1,24 @@
+
+=============================================
+       DICTIONARY ATTACK EXPERIMENT REPORT
+=============================================
+
+Date: 2026-12-05 19:31:09
+
+Hash Algorithm: Argon2id
+
+Target Hash: $argon2id$v=19$m=65536,t=3,p=4$pZa5ibGwJElqXHNy4kA6sA$azUD4+9H5zKDbnL1ckmo5fSH1TJopfTm6BsQwzOGFq8
+
+Wordlist: wordlist\passwords.txt
+
+Attack Status: PASSWORD FOUND
+
+Total Attempts: 9
+
+Execution Time: 0.395393 seconds
+
+Processing Speed: 22.76 candidates/second
+
+=============================================
+             END OF REPORT
+=============================================

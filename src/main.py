@@ -7,35 +7,53 @@ from getpass import getpass
 from hashing import hash_password
 from dictionary_attack import dictionary_attack
 from target_manager import create_target, load_target
+from argon2_hashing import hash_password_argon2
+from argon2_dictionary_attack import run_argon2_dictionary_attack
+from argon2_target_manager import create_argon2_target, load_argon2_target
 
 
 DEFAULT_WORDLIST = Path("wordlist/passwords.txt")
 REPORT_DIR = Path("reports")
 
+ALGORITHMS = {
+    "SHA-256": {
+        "load": load_target,
+        "attack": dictionary_attack,
+        "hash": hash_password,
+    },
+    "Argon2id": {
+        "load": load_argon2_target,
+        "attack": run_argon2_dictionary_attack,
+        "hash": hash_password_argon2,
+    },
+}
+
 
 def display_banner():
 
-    os.system("clear")
+    os.system("cls" if os.name == "nt" else "clear")
 
     print("=" * 60)
     print("          DICTIONARY PASSWORD ATTACK SIMULATOR")
     print("=" * 60)
     print("          Cybersecurity Assessment Project")
-    print("          Python | Linux | SHA-256")
+    print("          Python | SHA-256 & Argon2id")
     print("=" * 60)
 
 
 def display_menu():
 
-    print("\n[1] Create Lab Target")
-    print("[2] Run Dictionary Attack")
-    print("[3] Generate SHA-256 Hash")
-    print("[4] Exit")
+    print("\n[1] Create SHA-256 Lab Target")
+    print("[2] Create Argon2id Lab Target")
+    print("[3] Run SHA-256 Dictionary Attack")
+    print("[4] Run Argon2id Dictionary Attack")
+    print("[5] Generate Password Hash (SHA-256 / Argon2id)")
+    print("[6] Exit")
 
     print("\n" + "-" * 60)
 
 
-def save_report(target_hash, result):
+def save_report(algorithm, target_hash, result):
 
     REPORT_DIR.mkdir(parents=True, exist_ok=True)
 
@@ -52,7 +70,7 @@ def save_report(target_hash, result):
 
 Date: {datetime.now().strftime("%Y-%m-%d %H:%M:%S")}
 
-Hash Algorithm: SHA-256
+Hash Algorithm: {algorithm}
 
 Target Hash: {target_hash}
 
@@ -76,12 +94,14 @@ Processing Speed: {result["speed"]:.2f} candidates/second
     print("\n[+] Report saved:", report_path)
 
 
-def run_attack():
+def run_attack(algorithm):
 
-    print("\n===== LOCAL DICTIONARY ATTACK =====")
+    print(f"\n===== LOCAL DICTIONARY ATTACK ({algorithm}) =====")
 
-    # Load the previously created target
-    target_data = load_target()
+    config = ALGORITHMS[algorithm]
+
+    # Load the previously created target for the selected algorithm
+    target_data = config["load"]()
 
     if target_data is None:
         return
@@ -106,7 +126,7 @@ def run_attack():
     print("\n[+] Starting local dictionary experiment...")
 
     # The attack engine receives only the target hash
-    result = dictionary_attack(target_hash, wordlist_path)
+    result = config["attack"](target_hash, wordlist_path)
 
     if result is None:
         print("\n[!] Experiment could not be completed.")
@@ -135,12 +155,24 @@ def run_attack():
     )
 
     # Generate a report for both successful and unsuccessful attacks
-    save_report(target_hash, result)
+    save_report(target_data["algorithm"], target_hash, result)
 
 
 def generate_hash():
 
-    print("\n===== SHA-256 HASH GENERATOR =====")
+    print("\n===== PASSWORD HASH GENERATOR =====")
+    print("[1] SHA-256")
+    print("[2] Argon2id")
+
+    algo_choice = input("\nSelect hash algorithm (1-2): ").strip()
+
+    if algo_choice == "1":
+        algorithm = "SHA-256"
+    elif algo_choice == "2":
+        algorithm = "Argon2id"
+    else:
+        print("\n[!] Invalid algorithm option.")
+        return
 
     password = getpass("\nEnter a test password: ")
 
@@ -148,9 +180,9 @@ def generate_hash():
         print("\n[!] Password cannot be empty.")
         return
 
-    generated_hash = hash_password(password)
+    generated_hash = ALGORITHMS[algorithm]["hash"](password)
 
-    print("\n[+] Generated SHA-256 Hash:")
+    print(f"\n[+] Generated {algorithm} Hash:")
     print(generated_hash)
 
 
@@ -161,7 +193,7 @@ def main():
         display_banner()
         display_menu()
 
-        choice = input("Select an option (1-4): ").strip()
+        choice = input("Select an option (1-6): ").strip()
 
         if choice == "1":
 
@@ -169,13 +201,21 @@ def main():
 
         elif choice == "2":
 
-            run_attack()
+            create_argon2_target()
 
         elif choice == "3":
 
-            generate_hash()
+            run_attack("SHA-256")
 
         elif choice == "4":
+
+            run_attack("Argon2id")
+
+        elif choice == "5":
+
+            generate_hash()
+
+        elif choice == "6":
 
             print("\nExiting Dictionary Attack Simulator...")
             print("Thank you for using the application.")

@@ -1,0 +1,24 @@
+
+=============================================
+       DICTIONARY ATTACK EXPERIMENT REPORT
+=============================================
+
+Date: 2026-12-05 16:51:22
+
+Hash Algorithm: SHA-256
+
+Target Hash: 4a804c368df10e0727b885ddd670552e50166b73765ea90a7158242f44b0f777
+
+Wordlist: wordlist/passwords.txt
+
+Attack Status: PASSWORD NOT FOUND
+
+Total Attempts: 10
+
+Execution Time: 0.000529 seconds
+
+Processing Speed: 18911.31 candidates/second
+
+=============================================
+             END OF REPORT
+=============================================
